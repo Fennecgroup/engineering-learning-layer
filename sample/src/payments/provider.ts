@@ -1,6 +1,5 @@
 // Simulated payment provider. Stands in for a real PSP so the sample project
-// has realistic failure modes (timeouts after a successful charge) without
-// network access.
+// can exercise failure modes without network access.
 
 export interface ChargeRequest {
   orderId: string;

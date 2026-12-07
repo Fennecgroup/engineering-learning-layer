@@ -16,6 +16,6 @@ if ! diff -r -x node_modules -x .learning -x CLAUDE.md -x .gitignore sample "$tm
 fi
 echo "in sync"
 
-echo "== sample tests"
-(cd sample && npm test --silent)
+echo "== sample baseline tests (retry.test.ts is the red PAY-142 spec, excluded)"
+(cd sample && npm run test:baseline --silent)
 echo "all checks passed"

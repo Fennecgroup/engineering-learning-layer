@@ -3,8 +3,11 @@
 A small payments service used to exercise the Engineering Learning Layer. The layer itself is
 installed into this folder by `../install.sh` (see the ELL block below).
 
+Current ticket: `TICKET-PAY-142.md`.
+
 ## Commands
-- `npm test` - run the sample project's tests (Node 24, native TypeScript, no deps)
+- `npm test` - run all tests (Node 24, native TypeScript, no deps). `tests/payments/retry.test.ts` is the acceptance spec for PAY-142 and fails until retry is implemented
+- `npm run test:baseline` - the tests that should always pass
 
 ## Engineering expectations
 - Node runs TS in strip-only mode: no constructor parameter properties, enums or namespaces; use `import type` for types.

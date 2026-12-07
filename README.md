@@ -33,11 +33,13 @@ install.sh installer
 ## Try it on the sample
 
 ```bash
-cd sample && npm test        # 4 passing tests, no dependencies (Node 24+)
+cd sample && npm test        # 5 pass, 2 fail: the red PAY-142 retry spec (no dependencies, Node 24+)
 claude                       # then: /guided-build Add retry handling to the payment provider integration when it times out
 ```
 
-The sample's provider can time out *after* accepting a charge, so a naive retry double-charges. The mentor should surface that.
+The ticket is `sample/TICKET-PAY-142.md`. The mentor is expected to raise a failure mode the ticket does not mention; the answer key is in `docs/facilitator/` (read it *after* a trial run).
+
+**Keeping the answer from the AI:** `sample/.claude/settings.json` denies Claude's Read tool access to any `docs/` or `kit/` directory, and you should start sessions from `sample/`. Verified: with the parent directory explicitly granted, a Read of `../docs/design.md` is refused. (Relative `../` patterns silently do nothing, so the rule uses `**/`.) This is a guardrail against accidental peeking, not a security boundary: shell commands such as `cat` were not tested and may bypass read rules, and anything inside `sample/` is visible.
 
 ## Development
 
