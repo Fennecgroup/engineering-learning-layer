@@ -29,7 +29,7 @@ CONCEPT_RE = re.compile(r"^[a-z][a-z0-9_]{1,63}$")
 
 
 def data_dir() -> Path:
-    d = Path(os.environ.get("ELL_LEARNING_DIR", Path(__file__).resolve().parent.parent / ".learning"))
+    d = Path(os.environ.get("ELL_LEARNING_DIR", Path(__file__).resolve().parent.parent.parent / ".learning"))
     d.mkdir(parents=True, exist_ok=True)
     return d
 

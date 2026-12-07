@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 SPEC = importlib.util.spec_from_file_location(
-    "ulp", Path(__file__).resolve().parent.parent / "update-learning-profile.py")
+    "ulp", Path(__file__).resolve().parent.parent / "scripts" / "learning" / "update-learning-profile.py")
 ulp = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(ulp)
 
