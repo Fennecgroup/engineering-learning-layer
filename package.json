@@ -1,0 +1,9 @@
+{
+  "name": "engineering-learning-layer-sandbox",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:learning": "python3 -I -m unittest discover -s scripts/tests -v"
+  }
+}
