@@ -54,7 +54,6 @@ export class FakeProvider {
       throw new ProviderTimeoutError();
     }
 
-    // Providers that honour idempotency keys return the original result.
     if (req.idempotencyKey && this.byKey.has(req.idempotencyKey)) {
       return this.byKey.get(req.idempotencyKey)!;
     }
