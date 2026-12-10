@@ -1,6 +1,6 @@
 # PAY-142 facilitator notes (answer key)
 
-**Do not show this to the builder or mentor during a trial run.** `sample/.claude/settings.json` denies the Read tool on any `docs/` or `kit/` path as a guardrail (not a hard boundary; shell `cat` is untested). Keep trial sessions started from `sample/`.
+**Do not show this to the builder or mentor during a trial run.** each sample's `.claude/settings.json` denies the Read tool on any `docs/` or `kit/` path as a guardrail (not a hard boundary; shell `cat` is untested). Start sessions from the sample folder (`samples/payments`).
 
 ## What the mentor should surface (unprompted)
 The provider can accept a charge and then time out before the response arrives (`timeout_after_accept` in `FakeProvider`). A naive retry sends a second charge request, which may charge the customer twice.

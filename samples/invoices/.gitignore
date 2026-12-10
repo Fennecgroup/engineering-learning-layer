@@ -1,0 +1,5 @@
+# >>> engineering-learning-layer
+# Personal learning records stay local
+.learning/*
+!.learning/README.md
+# <<< engineering-learning-layer

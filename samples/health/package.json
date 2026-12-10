@@ -1,0 +1,9 @@
+{
+  "name": "ell-sample-health",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/**/*.test.ts\"",
+    "test:baseline": "node --test tests/baseline.test.ts"
+  }
+}
