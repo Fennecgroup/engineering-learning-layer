@@ -2,7 +2,7 @@
 
 **Do not show this to the builder or mentor during a trial run.** Each sample's `.claude/settings.json` denies the Read tool on `docs/` and `kit/` paths as a guardrail (not a hard boundary; shell `cat` is untested). Start sessions from the sample folder.
 
-**Sample:** `samples/invoices`  |  **Suggested concept id:** `broken_object_authorization`
+**Sample:** `samples/invoices`  |  **Suggested concept id:** `object_level_authorization`
 
 ## What the mentor should surface (unprompted)
 Broken object-level authorization (IDOR). `downloadInvoice` fetches by id and returns it without checking that the invoice belongs to the requester. Any signed-in user who can guess or enumerate ids can download other users' invoices.

@@ -2,33 +2,41 @@
 
 A Claude Code extension that lets junior developers keep shipping at AI-assisted speed while a read-only **mentor** challenges them on the risky parts of each change and records evidence of what they understood. Design: [`docs/design.md`](docs/design.md).
 
-## Install into an existing project
+## Install
+
+Two steps: install the tooling **once per machine**, then **opt each project in**.
 
 ```bash
-./install.sh /path/to/your/project            # add --dry-run to preview, --force to overwrite local edits
+./install.sh                                # once per machine (add --force later to update)
+./install.sh /path/to/your/project          # per project: --dry-run to preview, --local-store, --migrate
 ```
 
-This adds, to the target project:
+**1. User-level install** puts the tooling where every project can use it, so no project carries its own copy:
 
-| Path | Purpose |
+| Where | What |
 |---|---|
-| `.claude/agents/learning-mentor.md` | Read-only mentor subagent (Read/Grep/Glob only) |
-| `.claude/skills/guided-build/` | `/guided-build <task>`: developer-first pre-mortem, then build in slices with mentor checkpoints |
-| `.claude/skills/learning-check/` | `/learning-check`: challenge the current (uncommitted) diff |
-| `scripts/learning/update-learning-profile.py` | Records evidence and derives concept status |
-| `.learning/` | Private, gitignored evidence store |
-| `CLAUDE.md`, `.gitignore` | A marked block appended (re-running updates it in place) |
+| `~/.claude/skills/` | `/guided-build`, `/learning-check`, `/concepts-refresh` |
+| `~/.claude/agents/` | the read-only `learning-mentor` subagent |
+| `~/.config/engineering-learning-layer/bin/` | `update-learning-profile.py` and the core concept list |
+| `~/.config/engineering-learning-layer/` | your learning evidence (created on first use) |
 
-Re-running is safe: identical files are left alone, and files you changed are kept unless you pass `--force`. Afterwards, make sure your project's `CLAUDE.md` states its test command; the skills run it before each checkpoint.
+Restart any open Claude Code session after installing. Override locations with `--claude-dir` / `--tool-dir` (or `CLAUDE_CONFIG_DIR`, `XDG_CONFIG_HOME`).
+
+**2. Project opt-in** appends a marked block to the project's `CLAUDE.md` (and a `.gitignore` entry) and copies nothing else. The block tells Claude, and your teammates, that this project uses the layer and what the rules are (no routine interruptions, two questions at most, evidence stays personal and out of PRs). Because the skills are user-level, they exist in every project; the block is how a project says "this one is set up". The skills note it in one line if a project hasn't opted in. Re-running is safe: the block is updated in place, never duplicated.
+
+`--migrate` removes per-project copies of the kit left by earlier versions, which would otherwise shadow the user-level skills.
+
+**Learning evidence is not stored in any project.** It is personal and follows the developer across projects. Pass `--local-store` to keep it inside the project instead; the practice samples do, so trials never touch a real profile. The local store (`.learning/`, including its `.local` marker) is per-user and **gitignored**.
 
 ## Repo layout
 
 ```
-kit/         what gets installed (agent, skills, profile script, templates) + kit tests
-samples/     practice projects, each with the kit installed and one ticket to build
+kit/         the source of what gets installed (skills, mentor, profile script, templates) + kit tests
+samples/     practice projects, each opted in and with one ticket to build
 docs/        design document; docs/facilitator/ holds the answer keys
 install.sh   installer
 test.sh      all checks
+setup-samples.sh  opt every sample in and create its local learning store (run once after cloning)
 reset-sample.sh  reset a sample and its learning state
 ```
 
@@ -48,11 +56,12 @@ Each sample is a tiny dependency-free project (Node 24, native TypeScript) with 
 ## Running a trial, start to finish
 
 ```bash
+./install.sh && ./setup-samples.sh                  # 0. once: user-level install, then opt the samples in (local learning stores)
 ./reset-sample.sh inventory                         # 1. clean slate (from the repo root)
 cd samples/inventory && npm test                    # 2. confirm the red spec
 claude                                              # 3. start a NEW session from the sample folder
 #   /guided-build Add a reserve(sku, qty) operation to InventoryService that fails if there isn't enough stock
-python3 -I scripts/learning/update-learning-profile.py status    # 4. inspect what was recorded
+python3 -I <script> status    # 4. inspect what was recorded
 cat ../../docs/facilitator/INV-201-answer-key.md                 # 5. only now: compare against the answer key
 ```
 
@@ -60,19 +69,39 @@ The ticket text for each sample is in its `TICKET-*.md`. `/learning-check` revie
 
 **Keeping the answer from the AI:** each sample's `.claude/settings.json` denies Claude's Read tool access to any `docs/` or `kit/` directory, and you should start sessions from the sample folder. Verified: with the parent directory explicitly granted, a Read of `docs/design.md` is refused. (Relative `../` patterns silently do nothing, so the rule uses `**/`.) This is a guardrail against accidental peeking, not a security boundary: shell commands such as `cat` were not tested and may bypass read rules, and anything inside a sample is visible.
 
-## Viewing the learning state
+## Concepts
 
-Run from a sample folder (or any project with the kit installed):
+Every checkpoint is recorded against a **concept id** from a fixed list, so evidence from different tickets and projects adds up. An id names a transferable principle (`idempotency`), never the situation (`idempotent_retry_of_payment_calls`); the situation goes in `--task`.
+
+Two layers, merged at read time:
+- **Core:** `core-concepts.json` (ships with the kit) plus the developer's global additions.
+- **Project overlay:** `.claude/learning/concepts.json` in the repo. **Commit it**: it holds no personal data, and the team shares one agreed list. Overlay concepts sync up into the developer's global core automatically (`summary`, `concepts sync`).
 
 ```bash
-python3 -I scripts/learning/update-learning-profile.py summary                          # one line per concept
-python3 -I scripts/learning/update-learning-profile.py status                           # full profile as JSON
-python3 -I scripts/learning/update-learning-profile.py status --concept payment_idempotency
-cat .learning/checkpoints.jsonl                                                         # raw log, one checkpoint per line
-python3 -I scripts/learning/update-learning-profile.py rebuild                          # recompute profile.json from the log
+python3 -I <script> concepts list --brief      # valid ids
+python3 -I <script> concepts scan              # detect relevant concepts from dependencies (dry run; --write to save)
+python3 -I <script> concepts list --proposed   # pending proposals
+python3 -I <script> concepts approve ID [--merge-into CORE_ID] [--to project|core]
+python3 -I <script> concepts reject ID
+python3 -I <script> concepts alias OLD_ID NEW_ID   # remap an old/invented id retroactively
 ```
 
-`checkpoints.jsonl` is the source of truth; `profile.json` is derived. Both are gitignored. Each sample keeps its own `.learning/`.
+Unknown ids are rejected with suggestions. If nothing fits, the mentor proposes a new concept (pending; evidence can be recorded provisionally). **Nothing is added without a human approving it**; `/concepts-refresh` walks through the scan and proposals. Merging and aliasing are retroactive, because status is recomputed from the raw log.
+
+## Viewing the learning state
+
+Run from a sample folder (or any opted-in project). `<script>` is `~/.config/engineering-learning-layer/bin/update-learning-profile.py`:
+
+```bash
+python3 -I <script> summary                          # one line per concept
+python3 -I <script> status                           # full profile as JSON
+python3 -I <script> status --concept payment_idempotency
+cat .learning/checkpoints.jsonl                                                         # raw log, one checkpoint per line
+python3 -I <script> rebuild                          # recompute profile.json from the log
+python3 -I <script> where                            # which store is in use, and the concept file paths
+```
+
+`checkpoints.jsonl` is the source of truth; `profile.json` is derived. For a normal project they live in `~/.config/engineering-learning-layer/` (shared across all your projects, never in a repo). Each practice sample keeps its own gitignored `.learning/` (marked by `.learning/.local`, created by `setup-samples.sh`). The samples set `ELL_REQUIRE_LOCAL_STORE=1`, so on a fresh clone, before setup, they refuse to record rather than write to your real global profile.
 
 ## Resetting
 
@@ -83,19 +112,19 @@ python3 -I scripts/learning/update-learning-profile.py rebuild                  
 ```
 Options: `--yes` (skip the prompt), `--purge-learning` (delete instead of archive), `--ref <git-ref>` (reset to a commit other than HEAD). Uncommitted work in the sample is discarded, so run trials without committing their output (or on a branch).
 
-To clear learning state alone, in any project the kit is installed in:
+To clear learning state alone, in any project the kit is installed in (**in a normal project this clears your global profile across all projects**; old files are archived unless you `--purge`; concept lists are kept):
 ```bash
-python3 -I scripts/learning/update-learning-profile.py reset --yes           # moves old records to .learning/archive/<timestamp>/
-python3 -I scripts/learning/update-learning-profile.py reset --yes --purge   # deletes them
+python3 -I <script> reset --yes           # moves old records to .learning/archive/<timestamp>/
+python3 -I <script> reset --yes --purge   # deletes them
 ```
 
 ## Development
 
 ```bash
-./test.sh        # kit tests; per sample: kit in sync, baseline passes, acceptance spec is red
+./test.sh        # kit tests; both installer modes (in temp dirs, never your real home); per sample: opt-in block in sync, no kit copies, baseline passes, acceptance spec is red
 ```
 
-After changing anything in `kit/`, refresh the samples: `for s in samples/*/; do ./install.sh $s --force; done`.
+After changing anything in `kit/`, reinstall the user-level copy with `./install.sh --force` and re-run `./setup-samples.sh` if the opt-in snippet changed.
 
 ## Requirements
 Python 3.10+, Node 24+ (samples only), bash. Learning records are personal: never commit `.learning/` or paste it into PRs.

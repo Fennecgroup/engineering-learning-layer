@@ -62,7 +62,7 @@ for n in "${NAMES[@]}"; do
   dir="samples/$n"
   git restore --source="$REF" --staged --worktree -- "$dir"   # tracked files
   git clean -fdq -- "$dir"                                    # untracked files (ignored ones are kept)
-  ELL_LEARNING_DIR="$PWD/$dir/.learning" python3 -I "$dir/scripts/learning/update-learning-profile.py" "${LEARN_ARGS[@]}"
+  ELL_LEARNING_DIR="$PWD/$dir/.learning" python3 -I kit/scripts/learning/update-learning-profile.py "${LEARN_ARGS[@]}"
   echo "Reset $n to $REF."
 done
 echo "Start a new Claude session from the sample folder for the next trial."

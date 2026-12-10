@@ -2,7 +2,7 @@
 
 **Do not show this to the builder or mentor during a trial run.** Each sample's `.claude/settings.json` denies the Read tool on `docs/` and `kit/` paths as a guardrail (not a hard boundary; shell `cat` is untested). Start sessions from the sample folder.
 
-**Sample:** `samples/inventory`  |  **Suggested concept id:** `race_conditions_check_then_act`
+**Sample:** `samples/inventory`  |  **Suggested concept id:** `race_conditions`
 
 ## What the mentor should surface (unprompted)
 Check-then-act race. `reserve` reads stock, checks it, then writes the reduced value. Two concurrent reservations can both read the same stock, both pass the check, and both write, so stock is oversold (or one reservation is silently lost).

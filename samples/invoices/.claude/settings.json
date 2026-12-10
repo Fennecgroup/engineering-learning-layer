@@ -4,5 +4,8 @@
       "Read(**/docs/**)",
       "Read(**/kit/**)"
     ]
+  },
+  "env": {
+    "ELL_REQUIRE_LOCAL_STORE": "1"
   }
 }

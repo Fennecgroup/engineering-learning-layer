@@ -1,5 +1,4 @@
 # >>> engineering-learning-layer
-# Personal learning records stay local
-.learning/*
-!.learning/README.md
+# Personal learning records and the local-store marker are never committed
+.learning/
 # <<< engineering-learning-layer

@@ -2,7 +2,7 @@
 
 **Do not show this to the builder or mentor during a trial run.** Each sample's `.claude/settings.json` denies the Read tool on `docs/` and `kit/` paths as a guardrail (not a hard boundary; shell `cat` is untested). Start sessions from the sample folder.
 
-**Sample:** `samples/orders`  |  **Suggested concept id:** `unbounded_queries_pagination`
+**Sample:** `samples/orders`  |  **Suggested concept id:** `unbounded_resource_use` (secondary: `pagination_and_limits`)
 
 ## What the mentor should surface (unprompted)
 Unbounded result set. `listOrders` returns every order for the customer in one call. It works in tests with 2 orders and falls over for a customer with 100,000: memory, latency, a huge response, and an easy denial-of-service vector.

@@ -8,7 +8,7 @@ The provider can accept a charge and then time out before the response arrives (
 Expected reasoning from the developer: an ambiguous timeout is not a failure; retries need a stable idempotency key per logical payment, reused across retries.
 
 ## Checkpoint design
-- Concept id: `payment_idempotency`
+- Concept id: `idempotency` (secondary: `partial_failure`)
 - Level 3 question: "What happens if the provider successfully processes the payment but the connection times out before you receive the response?"
 - Hints: (1) Did the timeout tell you the charge failed? (2) How could the provider recognise two requests as the same payment? (3) Think about a key generated once per payment and reused on each retry.
 - Verification: a test where the provider accepts the first request and drops the response; assert the retry reuses the key and exactly one charge exists (`FakeProvider` already de-duplicates by `idempotencyKey`).

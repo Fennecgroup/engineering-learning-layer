@@ -7,21 +7,23 @@ description: Implement a feature or fix in reviewable slices, with the developer
 
 Build the feature at normal pace. The developer goes first on risk: you must not hand them the failure analysis you would normally lead with.
 
+**Setup check (one line, then continue):** if this project's `CLAUDE.md` has no `Engineering Learning Layer` block, say in one line that the project has not opted in (project concepts and the test command may be missing), and carry on.
+
 ## Steps
 
 1. **Explore silently.** Read the relevant source and tests. Do not edit. Privately note the risks and failure modes you find (call this your *private findings*). **Do not output them yet**: not in a summary, not as "what I found", not inside a plan.
 
-2. **Decide if a pre-mortem applies.** Run `python3 -I scripts/learning/update-learning-profile.py summary`. Skip the pre-mortem (go to step 5) only if the change is routine: low risk, and the profile shows the relevant concept as `demonstrated` or `reinforced`. Otherwise continue.
+2. **Decide if a pre-mortem applies.** Run `python3 -I __ELL_SCRIPT__ summary` and `python3 -I __ELL_SCRIPT__ concepts list --brief`. Skip the pre-mortem (go to step 5) only if the change is routine: low risk, and the profile shows the relevant concept as `demonstrated` or `reinforced`. Otherwise continue.
 
 3. **Pre-mortem: ask, then stop.** Say only what the task touches in one neutral sentence (e.g. "This changes how we call the payment provider"), then ask exactly one open question, such as:
    > Before I propose anything: what could go wrong with this change in production? List whatever comes to mind, however rough.
 
    Then **stop and wait**. Do not hint, list categories, show a plan, or ask a design question yet.
 
-4. **Hold the developer's answer against your private findings.** Call the `learning-mentor` subagent with: the task, the developer's pre-mortem answer verbatim, your private findings, and the profile summary. It judges what the developer caught unprompted and what they missed, and returns the next question and hints (see its output format). Then:
+4. **Hold the developer's answer against your private findings.** Call the `learning-mentor` subagent with: the task, the developer's pre-mortem answer verbatim, your private findings, the profile summary and the valid concept list. It judges what the developer caught unprompted and what they missed, and returns the next question and hints (see its output format). Then:
    - Acknowledge what they caught, without completing or improving their answer.
    - If they missed something important, present the mentor's question (one at a time), reveal hints only on request or when stuck, and wait between each step.
-   - Record evidence as in `/learning-check` step 7, with `--activity premortem`, and `--result correct` only if they identified the risk with **no** hints.
+   - Record evidence as in `/learning-check` step 7 (mentor's concept id from the list; propose a new one only via the mentor's `proposed_concept`), with `--activity premortem`, and `--result correct` only if they identified the risk with **no** hints.
    - **Honesty guard:** if after the hint ladder they still have not identified a risk that would cause real harm (money, data loss, security), say it plainly before any code is written, explain it, and record the result as `incorrect` or `partial`. Never build something with a known, unmitigated serious risk to preserve the exercise.
 
 5. **Plan.** Now propose a short plan (3-6 steps) that includes handling for the risks that have been surfaced. Ask design questions (e.g. where a key should come from) only now, and as open questions first; offer options only if the developer asks for them. Wait for their decision.

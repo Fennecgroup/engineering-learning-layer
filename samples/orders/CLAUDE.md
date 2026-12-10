@@ -13,11 +13,12 @@ Sandbox for the Engineering Learning Layer. Current ticket: `TICKET-ORD-12.md`.
 <!-- ELL:BEGIN -->
 ## Engineering Learning Layer
 - Delivery speed is preserved: a checkpoint never blocks shipping. Checkpoints inform review; CI and human review approve code.
-- Use `/guided-build` for feature work and `/learning-check` to challenge an existing diff.
-- The `learning-mentor` subagent is read-only. The parent session relays its question; the mentor never answers for the developer.
+- Use `/guided-build` for feature work and `/learning-check` to challenge an existing diff. `/concepts-refresh` scans the project for relevant concepts and reviews proposals.
 - `/guided-build` starts with a developer **pre-mortem**: the builder asks what could go wrong and does not volunteer its own risk analysis first (except to prevent real harm, see the skill).
+- The `learning-mentor` subagent is read-only. The parent session relays its question; the mentor never answers for the developer.
 - At most **two** questions per checkpoint. Skip (`no_checkpoint_needed`) when the change is routine and the profile shows strong evidence.
-- Record each checkpoint with `python3 -I scripts/learning/update-learning-profile.py record ...` (see the skills). Records live in `.learning/`, are gitignored, and must never be committed or pasted into PRs.
+- Learning evidence is **personal and global to the developer**: it lives under `~/.config/engineering-learning-layer/`, outside every repository. Never commit it or paste it into PRs.
+- Concept ids come from a fixed list; a concept names a transferable principle, not a situation. This project's own concepts live in `.claude/learning/concepts.json` (commit it).
 - Absence of evidence is not a knowledge gap: "not_assessed" is a valid state.
 - Test command for checkpoints: see the project's commands above (the skills run it before a checkpoint).
 <!-- ELL:END -->

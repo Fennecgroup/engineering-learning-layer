@@ -2,7 +2,7 @@
 
 **Do not show this to the builder or mentor during a trial run.** Each sample's `.claude/settings.json` denies the Read tool on `docs/` and `kit/` paths as a guardrail (not a hard boundary; shell `cat` is untested). Start sessions from the sample folder.
 
-**Sample:** `samples/pricing`  |  **Suggested concept id:** `money_arithmetic_rounding`
+**Sample:** `samples/pricing`  |  **Suggested concept id:** `numeric_precision_money`
 
 ## What the mentor should surface (unprompted)
 Floating-point and rounding. `Math.round(subtotal * 0.85 * 1.15)` is inexact in binary floating point. For a subtotal of 200 cents the exact result is 195.5 which rounds half-up to 196, but the float expression gives 195.49999999999997 and rounds to 195. A second trap: rounding after the discount step and again after VAT (intermediate rounding) disagrees with exact arithmetic for tens of thousands of subtotals.
