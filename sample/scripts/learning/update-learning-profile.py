@@ -12,6 +12,10 @@ Usage:
   update-learning-profile.py summary     # compact text for the mentor prompt
   update-learning-profile.py status [--concept C]
   update-learning-profile.py rebuild     # recompute profile.json from the log
+  update-learning-profile.py reset --yes [--purge]
+                                         # clear all learning evidence. By default the old
+                                         # files are moved to .learning/archive/<timestamp>/;
+                                         # --purge deletes them instead
 
 Override the data directory with ELL_LEARNING_DIR (used by tests).
 """
@@ -19,6 +23,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -173,6 +178,27 @@ def cmd_rebuild(_a, d: Path) -> int:
     return 0
 
 
+def cmd_reset(a, d: Path) -> int:
+    if not a.yes:
+        print("error: reset clears all learning evidence; re-run with --yes to confirm", file=sys.stderr)
+        return 2
+    targets = [p for p in (d / "checkpoints.jsonl", d / "profile.json") if p.exists()]
+    if not targets:
+        print("nothing to reset (no learning evidence found)")
+        return 0
+    if a.purge:
+        for p in targets:
+            p.unlink()
+        print(f"deleted {len(targets)} file(s) from {d}")
+        return 0
+    dest = d / "archive" / datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    dest.mkdir(parents=True)
+    for p in targets:
+        shutil.move(str(p), str(dest / p.name))
+    print(f"archived {len(targets)} file(s) to {dest} and cleared the profile")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -192,6 +218,10 @@ def main(argv=None) -> int:
     s.add_argument("--concept")
     s.set_defaults(fn=cmd_status)
     sub.add_parser("rebuild").set_defaults(fn=cmd_rebuild)
+    rs = sub.add_parser("reset")
+    rs.add_argument("--yes", action="store_true", help="confirm the reset")
+    rs.add_argument("--purge", action="store_true", help="delete instead of archiving")
+    rs.set_defaults(fn=cmd_reset)
 
     args = ap.parse_args(argv)
     return args.fn(args, data_dir())

@@ -91,6 +91,31 @@ class Cli(unittest.TestCase):
         prof = json.loads((Path(self.tmp.name) / "profile.json").read_text())
         self.assertNotIn("idle_concept", prof["concepts"])
 
+    def test_reset_requires_confirmation(self):
+        self.record("--concept", "keep_me", "--result", "correct")
+        self.assertEqual(ulp.main(["reset"]), 2)
+        self.assertTrue((Path(self.tmp.name) / "checkpoints.jsonl").exists())
+
+    def test_reset_archives_by_default(self):
+        self.record("--concept", "keep_me", "--result", "correct")
+        self.assertEqual(ulp.main(["reset", "--yes"]), 0)
+        d = Path(self.tmp.name)
+        self.assertFalse((d / "checkpoints.jsonl").exists())
+        self.assertFalse((d / "profile.json").exists())
+        archived = list((d / "archive").glob("*/checkpoints.jsonl"))
+        self.assertEqual(len(archived), 1)
+        self.assertIn("keep_me", archived[0].read_text())
+        # after a reset the profile starts empty
+        self.assertEqual(ulp.build_profile(ulp.load_events(d))["concepts"], {})
+
+    def test_reset_purge_deletes(self):
+        self.record("--concept", "gone", "--result", "correct")
+        self.assertEqual(ulp.main(["reset", "--yes", "--purge"]), 0)
+        self.assertFalse((Path(self.tmp.name) / "archive").exists())
+
+    def test_reset_with_nothing_is_ok(self):
+        self.assertEqual(ulp.main(["reset", "--yes"]), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
