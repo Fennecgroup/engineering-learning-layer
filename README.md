@@ -2,6 +2,31 @@
 
 A Claude Code extension that lets junior developers keep shipping at AI-assisted speed while a read-only **mentor** challenges them on the risky parts of each change and records evidence of what they understood. Design: [`docs/design.md`](docs/design.md).
 
+## Status and roadmap
+
+Built from the [design](docs/design.md), in phases. Phases 0–2 are done; they are the scope of this first pass.
+
+| Phase | What | State |
+|---|---|---|
+| 0 | Foundations: kit, installer, samples with red acceptance specs, answer keys kept from the AI | Done |
+| 1 | Mentor: read-only `learning-mentor`, developer-first pre-mortem in `/guided-build`, `/learning-check` on an existing diff | Done |
+| 2 | Evidence: append-only log, derived profile and status, global per-developer store, concept ids (core + committed project overlay, aliases, proposals, scan), reset tooling | Done |
+| 3 | Adaptive selection: choose what to ask from risk × novelty × current understanding, difficulty levels, spaced reinforcement, rules held in config | Not started |
+| 4 | Measurement: trials with real developers, checking whether understanding improves and delivery speed holds | Not started |
+
+**Verified:** 58 kit tests, both installer modes (in temp dirs), and all six samples (`./test.sh`).
+**Not yet verified:** a live trial using the user-level skills after the move from per-project copies. This is the next thing to do.
+
+**Known gaps**
+- `/learning-check` only sees uncommitted edits to tracked files, and has no before-change mode.
+- The `health` control sample says the mentor stays silent, but `/guided-build` may still ask a pre-mortem question there. The wording or the behaviour needs aligning.
+- The deny rule that hides answer keys is a guardrail; a shell `cat` bypass is untested.
+- Older trial evidence uses an invented id (`concurrent_read_modify_write`); remap it with `concepts alias`.
+
+**Decided against, for now:** independent review of mentor judgements, special handling of trivial tickets in `/guided-build`, and team-level reporting. Learning data stays personal.
+
+**Next:** run live trials across the samples, then design phase 3 from what they show about which questions land.
+
 ## Install
 
 Two steps: install the tooling **once per machine**, then **opt each project in**.
@@ -95,7 +120,7 @@ Run from a sample folder (or any opted-in project). `<script>` is `~/.config/eng
 ```bash
 python3 -I <script> summary                          # one line per concept
 python3 -I <script> status                           # full profile as JSON
-python3 -I <script> status --concept payment_idempotency
+python3 -I <script> status --concept idempotency
 cat .learning/checkpoints.jsonl                                                         # raw log, one checkpoint per line
 python3 -I <script> rebuild                          # recompute profile.json from the log
 python3 -I <script> where                            # which store is in use, and the concept file paths
